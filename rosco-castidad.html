@@ -1,0 +1,428 @@
+<!-- Rosco Pasapalabra · Ley de Castidad -->
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<style>
+  :root{
+    --ink:#1a2238; --paper:#f5f0e6; --gold:#c79a3b; --gold-soft:#e6d199;
+    --teal:#1f6b6b; --teal-soft:#3a8f8f; --rose:#9c3a4e; --rose-soft:#c4677a;
+    --right:#2e7d4f; --wrong:#b23b3b; --pending:#cfc6b0; --active:#1a2238;
+    --shadow:0 8px 30px rgba(26,34,56,.18);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:
+     radial-gradient(120% 80% at 50% -10%, #fbf7ee 0%, var(--paper) 55%, #ece3cf 100%);
+     color:var(--ink);font-family:'Georgia',serif;min-height:100%}
+  .wrap{max-width:560px;margin:0 auto;padding:18px 16px 40px}
+  h1{font-size:1.45rem;letter-spacing:.04em;margin:.2em 0 0;text-align:center;font-weight:700}
+  .sub{text-align:center;font-family:system-ui,sans-serif;font-size:.74rem;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--teal);margin:.3em 0 1.1em}
+  .card{background:rgba(255,255,255,.62);border:1px solid rgba(199,154,59,.35);
+    border-radius:18px;padding:18px;box-shadow:var(--shadow);backdrop-filter:blur(4px)}
+  .btn{font-family:system-ui,sans-serif;font-weight:600;border:none;border-radius:12px;
+    padding:13px 16px;font-size:.95rem;cursor:pointer;transition:transform .08s, filter .15s;width:100%}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:var(--ink);color:var(--paper)}
+  .btn.gold{background:var(--gold);color:#3a2c08}
+  .btn.teal{background:var(--teal);color:#eafafa}
+  .btn.rose{background:var(--rose);color:#fdeef0}
+  .btn.ghost{background:transparent;border:1.5px solid var(--ink);color:var(--ink)}
+  .btn[disabled]{opacity:.4;cursor:not-allowed}
+  .row{display:flex;gap:10px}
+  label{font-family:system-ui,sans-serif;font-size:.8rem;font-weight:600;letter-spacing:.04em;
+    display:block;margin:14px 0 6px;color:var(--teal)}
+  input,select{width:100%;padding:12px;border:1.5px solid var(--gold-soft);border-radius:11px;
+    font-size:1rem;font-family:system-ui,sans-serif;background:#fff;color:var(--ink)}
+  .pill{display:inline-block;font-family:system-ui,sans-serif;font-size:.7rem;font-weight:700;
+    letter-spacing:.12em;text-transform:uppercase;padding:5px 11px;border-radius:99px}
+  .pill.A{background:var(--teal);color:#eafafa}
+  .pill.B{background:var(--rose);color:#fdeef0}
+  .hidden{display:none!important}
+  /* ROSCO */
+  .rosco-stage{position:relative;width:min(86vw,440px);aspect-ratio:1;margin:6px auto 2px}
+  .letter{position:absolute;width:11.4%;aspect-ratio:1;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;font-weight:700;
+    font-family:system-ui,sans-serif;font-size:clamp(.7rem,3.4vw,1rem);
+    transform:translate(-50%,-50%);transition:all .25s;border:2px solid transparent;
+    background:var(--pending);color:#6b6450;user-select:none}
+  .letter.right{background:var(--right);color:#fff}
+  .letter.wrong{background:var(--wrong);color:#fff}
+  .letter.active{border-color:var(--ink);background:#fff;color:var(--ink);
+    box-shadow:0 0 0 4px rgba(26,34,56,.12);transform:translate(-50%,-50%) scale(1.16);z-index:3}
+  .center-disc{position:absolute;left:50%;top:50%;width:52%;aspect-ratio:1;transform:translate(-50%,-50%);
+    border-radius:50%;background:rgba(255,255,255,.55);border:1px dashed var(--gold);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6%}
+  .center-disc .clk{font-size:clamp(1.8rem,9vw,2.8rem);font-weight:700;letter-spacing:.02em}
+  .center-disc .clk.warn{color:var(--wrong)}
+  .center-disc .team-lbl{font-family:system-ui,sans-serif;font-size:.66rem;letter-spacing:.14em;
+    text-transform:uppercase;margin-bottom:4px}
+  /* CLUE */
+  .clue{font-family:system-ui,sans-serif;background:rgba(31,107,107,.08);border-left:4px solid var(--teal);
+    border-radius:0 12px 12px 0;padding:14px 14px;margin-top:14px;min-height:74px;font-size:.96rem;line-height:1.4}
+  .clue .lh{font-weight:700;color:var(--teal);font-size:.78rem;letter-spacing:.06em;display:block;margin-bottom:5px}
+  .scorebar{display:flex;gap:10px;margin:14px 0 4px}
+  .score{flex:1;text-align:center;border-radius:13px;padding:10px;font-family:system-ui,sans-serif}
+  .score.A{background:rgba(31,107,107,.12)} .score.B{background:rgba(156,58,78,.12)}
+  .score .n{font-size:1.6rem;font-weight:800;display:block}
+  .score .t{font-size:.66rem;letter-spacing:.1em;text-transform:uppercase}
+  .answer-reveal{font-family:system-ui,sans-serif;font-size:.82rem;color:var(--teal);
+    margin-top:8px;text-align:center;font-weight:600}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);
+    color:var(--paper);font-family:system-ui,sans-serif;font-size:.85rem;padding:11px 18px;border-radius:99px;
+    box-shadow:var(--shadow);opacity:0;transition:opacity .25s;pointer-events:none;z-index:50}
+  .toast.show{opacity:1}
+  .edit-item{font-family:system-ui,sans-serif;border-bottom:1px solid var(--gold-soft);padding:8px 0}
+  .edit-item summary{cursor:pointer;font-weight:700;color:var(--ink)}
+  .mini{font-family:system-ui,sans-serif;font-size:.78rem;color:#6b6450;text-align:center;margin-top:14px;line-height:1.5}
+  .seg{display:flex;border:1.5px solid var(--gold);border-radius:12px;overflow:hidden;margin-bottom:6px}
+  .seg button{flex:1;border:none;background:transparent;padding:11px;font-family:system-ui,sans-serif;
+    font-weight:700;font-size:.85rem;cursor:pointer;color:var(--ink)}
+  .seg button.on{background:var(--gold);color:#3a2c08}
+  .wait{font-family:system-ui,sans-serif;text-align:center;padding:30px 10px;color:var(--teal);font-size:.95rem;line-height:1.5}
+</style>
+
+<div class="wrap" id="app"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ DATOS DEL ROSCO ============ */
+const DEFAULT_WORDS = [
+ {l:"A",pos:"empieza",word:"ABSTINENCIA",clue:"Esperar hasta el matrimonio para tener relaciones sexuales."},
+ {l:"B",pos:"empieza",word:"BENDICIONES",clue:"Lo que el Señor promete a quienes viven con rectitud la ley de castidad."},
+ {l:"C",pos:"empieza",word:"CASTIDAD",clue:"Ley que enseña que las relaciones sexuales deben reservarse para el matrimonio."},
+ {l:"D",pos:"empieza",word:"DIGNIDAD",clue:"Valor sagrado de cada hijo de Dios que se protege al ser puros."},
+ {l:"E",pos:"empieza",word:"ESPÍRITU",clue:"Compañero celestial que nos guía y se aparta cuando pecamos contra la castidad."},
+ {l:"F",pos:"empieza",word:"FIDELIDAD",clue:"Lealtad total al cónyuge después del matrimonio."},
+ {l:"G",pos:"empieza",word:"GRACIA",clue:"Poder habilitador de Cristo que ayuda a vivir puros y a sanar."},
+ {l:"H",pos:"empieza",word:"HONRAR",clue:"Tratar el cuerpo como templo sagrado, dándole respeto."},
+ {l:"I",pos:"empieza",word:"INMORALIDAD",clue:"Pecado sexual contrario a la ley de castidad."},
+ {l:"J",pos:"empieza",word:"JESUCRISTO",clue:"Mediante Su expiación se obtiene perdón de los pecados, incluidos los sexuales."},
+ {l:"K",pos:"contiene",word:"PRIESTHOOD",clue:"Contiene la K: autoridad que sella matrimonios eternos en el templo (en inglés)."},
+ {l:"L",pos:"empieza",word:"LIMPIEZA",clue:"Estado de pureza que se recupera mediante el arrepentimiento."},
+ {l:"M",pos:"empieza",word:"MATRIMONIO",clue:"Único contexto que el Señor aprueba para las relaciones sexuales: entre hombre y mujer."},
+ {l:"N",pos:"empieza",word:"NOVIAZGO",clue:"Etapa de relación previa al matrimonio donde se deben fijar límites."},
+ {l:"O",pos:"empieza",word:"OBEDIENCIA",clue:"Decisión de seguir los mandamientos de Dios, incluida la castidad."},
+ {l:"P",pos:"empieza",word:"PUREZA",clue:"Cualidad de quien mantiene limpios el cuerpo, la mente y el corazón."},
+ {l:"Q",pos:"empieza",word:"QUEBRANTAR",clue:"Romper o violar un mandamiento, como la ley de castidad."},
+ {l:"R",pos:"empieza",word:"REVERENCIA",clue:"Respeto profundo hacia el poder sagrado de procrear vida."},
+ {l:"S",pos:"empieza",word:"SANTIDAD",clue:"Cualidad de ser apartado y consagrado a Dios mediante la pureza."},
+ {l:"T",pos:"empieza",word:"TEMPLO",clue:"Lugar donde se realizan los matrimonios eternos; también símbolo del cuerpo."},
+ {l:"U",pos:"empieza",word:"UNIÓN",clue:"Vínculo sagrado entre esposo y esposa aprobado por Dios."},
+ {l:"V",pos:"empieza",word:"VIRTUD",clue:"Pureza moral y de pensamiento; fortaleza espiritual ante la tentación."},
+ {l:"W",pos:"contiene",word:"COVENANT",clue:"Contiene la W: convenio o pacto que se hace con Dios (en inglés)."},
+ {l:"X",pos:"contiene",word:"EXPIACIÓN",clue:"Contiene la X: sacrificio de Cristo que permite el perdón del pecado sexual."},
+ {l:"Y",pos:"contiene",word:"CÓNYUGE",clue:"Contiene la Y: esposo o esposa con quien se guarda fidelidad."},
+ {l:"Z",pos:"empieza",word:"ZARZA",clue:"Empieza por Z: arbusto ardiente ante el cual Moisés recibió mandamientos de Dios."}
+];
+
+/* ============ CLAVE COMPARTIDA + ESTADO ============ */
+const GAME_KEY = "rosco-castidad-v1";
+const WORDS_KEY = "rosco-castidad-words-v1";
+
+function freshTeam(){ return { status:{}, score:0, wrong:0, current:0 }; } // status[letter]: 'right'|'wrong'
+function freshState(){
+  return {
+    started:false, runningTeam:null, paused:true, secs:180,
+    A:freshTeam(), B:freshTeam(),
+    lastTick:Date.now()
+  };
+}
+
+let WORDS = [...DEFAULT_WORDS];
+let state = freshState();
+let role = null;        // 'monitor' | 'player'
+let me = { name:"", team:null };
+let pollTimer = null, tickTimer = null;
+
+/* ============ STORAGE HELPERS ============ */
+async function loadWords(){
+  try{ const r = await window.storage.get(WORDS_KEY, true);
+       if(r && r.value){ WORDS = JSON.parse(r.value); } }catch(e){}
+}
+async function saveWords(){
+  try{ await window.storage.set(WORDS_KEY, JSON.stringify(WORDS), true); }catch(e){ toast("No se pudo guardar"); }
+}
+async function loadState(){
+  try{ const r = await window.storage.get(GAME_KEY, true);
+       if(r && r.value){ return JSON.parse(r.value); } }catch(e){}
+  return null;
+}
+async function saveState(){
+  try{ state.lastTick=Date.now(); await window.storage.set(GAME_KEY, JSON.stringify(state), true); }catch(e){}
+}
+
+/* ============ UTIL ============ */
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('show'),1900); }
+function fmt(s){ const m=Math.floor(s/60), ss=String(s%60).padStart(2,'0'); return m+":"+ss; }
+function teamObj(t){ return state[t]; }
+
+/* progress of a team: next unanswered letter index starting from current */
+function nextPending(t){
+  const T=teamObj(t);
+  for(let i=0;i<WORDS.length;i++){
+    const idx=(T.current+i)%WORDS.length;
+    if(!T.status[WORDS[idx].l]) return idx;
+  }
+  return -1;
+}
+
+/* ============ RENDER: HOME ============ */
+function renderHome(){
+  app().innerHTML = `
+    <h1>Rosco de la Castidad</h1>
+    <div class="sub">Pasapalabra · La Iglesia de Jesucristo</div>
+    <div class="card">
+      <label>¿Cómo vas a ingresar?</label>
+      <button class="btn gold" onclick="enterMonitor()">Entrar como monitora</button>
+      <div style="height:10px"></div>
+      <button class="btn primary" onclick="role='player';renderPlayerLogin()">Entrar como concursante</button>
+      <p class="mini">La monitora controla el tiempo y valida las respuestas. Los concursantes ven la pista del rosco de su equipo.</p>
+    </div>`;
+}
+
+function enterMonitor(){ role='monitor'; renderMonitor(); }
+
+/* ============ RENDER: PLAYER LOGIN ============ */
+function renderPlayerLogin(){
+  app().innerHTML = `
+    <h1>Concursante</h1>
+    <div class="sub">Identifícate y elige equipo</div>
+    <div class="card">
+      <label>Tu nombre</label>
+      <input id="pname" placeholder="Nombre y apellido" value="${me.name||''}">
+      <label>Tu equipo</label>
+      <div class="seg" id="teamseg">
+        <button class="${me.team==='A'?'on':''}" onclick="pickTeam('A')">Equipo A</button>
+        <button class="${me.team==='B'?'on':''}" onclick="pickTeam('B')">Equipo B</button>
+      </div>
+      <div style="height:14px"></div>
+      <button class="btn teal" onclick="joinPlayer()">Entrar al rosco</button>
+      <button class="btn ghost" style="margin-top:8px" onclick="renderHome()">Volver</button>
+    </div>`;
+}
+function pickTeam(t){ me.team=t; document.querySelectorAll('#teamseg button').forEach((b,i)=>b.classList.toggle('on', (i===0&&t==='A')||(i===1&&t==='B'))); }
+function joinPlayer(){
+  const n=document.getElementById('pname').value.trim();
+  if(!n){ toast("Escribe tu nombre"); return; }
+  if(!me.team){ toast("Elige un equipo"); return; }
+  me.name=n; startPolling(); renderPlayer();
+}
+
+/* ============ ROSCO SVG-LIKE LAYOUT ============ */
+function roscoHTML(team, interactive){
+  const T=teamObj(team);
+  const N=WORDS.length, R=44; // % radius
+  let cells="";
+  WORDS.forEach((w,i)=>{
+    const ang=(-90 + i*(360/N))*Math.PI/180;
+    const x=50+R*Math.cos(ang), y=50+R*Math.sin(ang);
+    let cls="letter "+(T.status[w.l]||"");
+    const isActive = (team===state.runningTeam && !state.paused && i===nextPending(team));
+    if(isActive) cls+=" active";
+    cells+=`<div class="${cls}" style="left:${x}%;top:${y}%">${w.l}</div>`;
+  });
+  const warn = state.secs<=30 ? "warn":"";
+  return `<div class="rosco-stage">${cells}
+    <div class="center-disc">
+      <div class="team-lbl">Equipo ${team}</div>
+      <div class="clk ${warn}">${fmt(team===state.runningTeam?state.secs: (state.runningTeam?'':state.secs))}</div>
+    </div></div>`;
+}
+
+/* ============ RENDER: PLAYER ============ */
+function renderPlayer(){
+  const mine = me.team;
+  const active = state.runningTeam;
+  const isMyTurn = active===mine && state.started && !state.paused;
+  const T=teamObj(mine);
+  let body;
+
+  if(!state.started){
+    body=`<div class="wait">La partida aún no comienza.<br>Espera a que la monitora inicie el rosco.</div>`;
+  } else if(active!==mine){
+    body=`<div class="wait">Turno del Equipo ${active||'—'}.<br>Prepárate, pronto será el turno del Equipo ${mine}.</div>
+      ${roscoHTML(mine,false)}`;
+  } else if(state.paused){
+    body=`<div class="wait">Rosco del Equipo ${mine} en pausa.</div>${roscoHTML(mine,false)}`;
+  } else {
+    const idx=nextPending(mine);
+    let clue;
+    if(idx<0){ clue=`<div class="clue"><span class="lh">¡Rosco completo!</span>Han contestado todas las letras.</div>`; }
+    else{ const w=WORDS[idx];
+      clue=`<div class="clue"><span class="lh">${w.l} · ${w.pos==='empieza'?'EMPIEZA POR':'CONTIENE LA'} ${w.l}</span>${w.clue}</div>`; }
+    body=roscoHTML(mine,true)+clue;
+  }
+
+  app().innerHTML=`
+    <h1>Equipo ${mine} <span class="pill ${mine}">${me.name}</span></h1>
+    <div class="sub">${isMyTurn?'¡Es su turno!':'Sala de espera'}</div>
+    <div class="card">
+      ${body}
+      <div class="scorebar">
+        <div class="score A"><span class="n">${state.A.score}</span><span class="t">Equipo A</span></div>
+        <div class="score B"><span class="n">${state.B.score}</span><span class="t">Equipo B</span></div>
+      </div>
+    </div>
+    <p class="mini">La monitora valida en voz alta cada respuesta. Tú solo dictas la palabra.</p>`;
+}
+
+/* ============ RENDER: MONITOR ============ */
+let monitorTab = 'play'; // 'play' | 'edit'
+function renderMonitor(){
+  app().innerHTML=`
+    <h1>Panel de la monitora</h1>
+    <div class="sub">Control · Validación · Edición</div>
+    <div class="seg" style="margin-bottom:14px">
+      <button class="${monitorTab==='play'?'on':''}" onclick="monitorTab='play';renderMonitor()">Partida</button>
+      <button class="${monitorTab==='edit'?'on':''}" onclick="monitorTab='edit';renderMonitor()">Editar palabras</button>
+    </div>
+    <div id="mbody"></div>`;
+  if(monitorTab==='play') renderMonitorPlay(); else renderMonitorEdit();
+  if(!pollTimer) startPolling();
+}
+
+function renderMonitorPlay(){
+  const active=state.runningTeam;
+  let controls;
+  if(!state.started){
+    controls=`<div class="row">
+        <button class="btn teal" onclick="startTeam('A')">Iniciar Equipo A</button>
+        <button class="btn rose" onclick="startTeam('B')">Iniciar Equipo B</button>
+      </div>`;
+  }else{
+    controls=`
+      <div class="row" style="margin-bottom:10px">
+        <button class="btn ${state.paused?'gold':'ghost'}" onclick="togglePause()">${state.paused?'Reanudar':'Pausar'}</button>
+        <button class="btn ghost" onclick="switchTeam()">Pasar al otro equipo</button>
+      </div>`;
+  }
+
+  let validation='';
+  if(state.started && active){
+    const idx=nextPending(active);
+    if(idx<0){
+      validation=`<div class="clue"><span class="lh">Equipo ${active}</span>Rosco completo. Pasa al otro equipo o reinicia.</div>`;
+    }else{
+      const w=WORDS[idx];
+      validation=`
+        <div class="clue"><span class="lh">${w.l} · ${w.pos==='empieza'?'EMPIEZA POR':'CONTIENE LA'} ${w.l} · Equipo ${active}</span>${w.clue}
+          <div class="answer-reveal">Respuesta: ${w.word}</div></div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn teal" onclick="mark('right')">✓ Correcta</button>
+          <button class="btn rose" onclick="mark('wrong')">✗ Incorrecta</button>
+        </div>
+        <button class="btn ghost" style="margin-top:8px" onclick="pasapalabra()">Pasapalabra (saltar)</button>`;
+    }
+  }
+
+  document.getElementById('mbody').innerHTML=`
+    <div class="card">
+      <div class="scorebar">
+        <div class="score A"><span class="n">${state.A.score}</span><span class="t">A · ${fmt(state.A.secs??180)||''}</span></div>
+        <div class="score B"><span class="n">${state.B.score}</span><span class="t">B</span></div>
+      </div>
+      ${active?roscoHTML(active,false):'<div class="wait">Elige qué equipo empieza.</div>'}
+      <div style="text-align:center;font-family:system-ui;font-size:.8rem;color:var(--teal);margin:4px 0 12px">
+        ${active?`Tiempo Equipo ${active}: <b>${fmt(state.secs)}</b> ${state.paused?'· EN PAUSA':''}`:''}
+      </div>
+      ${controls}
+      ${validation}
+      <button class="btn ghost" style="margin-top:14px" onclick="resetGame()">Reiniciar partida</button>
+    </div>
+    <p class="mini">Cada equipo tiene 3 minutos. Al pausar se detiene el reloj y puedes dar paso al otro rosco.</p>`;
+}
+
+function renderMonitorEdit(){
+  let items=WORDS.map((w,i)=>`
+    <details class="edit-item">
+      <summary>${w.l} — ${w.word}</summary>
+      <label>Palabra</label>
+      <input value="${w.word.replace(/"/g,'&quot;')}" onchange="editField(${i},'word',this.value)">
+      <label>Tipo</label>
+      <select onchange="editField(${i},'pos',this.value)">
+        <option value="empieza" ${w.pos==='empieza'?'selected':''}>Empieza por ${w.l}</option>
+        <option value="contiene" ${w.pos==='contiene'?'selected':''}>Contiene la ${w.l}</option>
+      </select>
+      <label>Pista / definición</label>
+      <input value="${w.clue.replace(/"/g,'&quot;')}" onchange="editField(${i},'clue',this.value)">
+    </details>`).join('');
+  document.getElementById('mbody').innerHTML=`
+    <div class="card">
+      <p class="mini" style="margin-top:0">Edita cualquier palabra, pista o tipo. Pulsa <b>Guardar cambios</b> para que los concursantes los vean.</p>
+      ${items}
+      <button class="btn gold" style="margin-top:16px" onclick="saveWords();toast('Cambios guardados')">Guardar cambios</button>
+      <button class="btn ghost" style="margin-top:8px" onclick="WORDS=JSON.parse(JSON.stringify(DEFAULT_WORDS));saveWords();renderMonitor();toast('Restaurado')">Restaurar originales</button>
+    </div>`;
+}
+function editField(i,k,v){ WORDS[i][k]=k==='word'?v.toUpperCase():v; }
+
+/* ============ ACCIONES MONITORA ============ */
+async function startTeam(t){
+  state.started=true; state.runningTeam=t; state.paused=false; state.secs=180;
+  await saveState(); startTick(); renderMonitor();
+}
+async function togglePause(){ state.paused=!state.paused; await saveState(); if(!state.paused)startTick(); renderMonitor(); }
+async function switchTeam(){
+  const other=state.runningTeam==='A'?'B':'A';
+  state.runningTeam=other; state.paused=true; state.secs=180;
+  await saveState(); renderMonitor();
+}
+async function mark(kind){
+  const t=state.runningTeam, T=teamObj(t), idx=nextPending(t);
+  if(idx<0)return;
+  const w=WORDS[idx];
+  T.status[w.l]=kind;
+  if(kind==='right'){ T.score++; } else { T.wrong++; }
+  T.current=(idx+1)%WORDS.length;
+  await saveState(); renderMonitor();
+}
+async function pasapalabra(){
+  const t=state.runningTeam, T=teamObj(t), idx=nextPending(t);
+  if(idx<0)return; T.current=(idx+1)%WORDS.length; await saveState(); renderMonitor();
+}
+async function resetGame(){
+  state=freshState(); state.paused=true; await saveState(); stopTick(); renderMonitor(); toast("Partida reiniciada");
+}
+
+/* ============ TIMER (lo corre la monitora) ============ */
+function startTick(){
+  stopTick();
+  if(role!=='monitor')return;
+  tickTimer=setInterval(async()=>{
+    if(!state.started||state.paused||!state.runningTeam){return;}
+    state.secs--;
+    if(state.secs<=0){ state.secs=0; state.paused=true; clearInterval(tickTimer);
+      await saveState(); toast(`¡Tiempo del Equipo ${state.runningTeam}!`); renderMonitor(); return; }
+    if(state.secs%2===0) await saveState();           // guardar cada 2s para sincronizar
+    if(monitorTab==='play') {
+      const c=document.querySelector('.center-disc .clk');
+      if(c){ c.textContent=fmt(state.secs); c.classList.toggle('warn',state.secs<=30); }
+    }
+  },1000);
+}
+function stopTick(){ if(tickTimer){clearInterval(tickTimer);tickTimer=null;} }
+
+/* ============ POLLING (sincroniza pantallas) ============ */
+function startPolling(){
+  if(pollTimer)return;
+  pollTimer=setInterval(async()=>{
+    const s=await loadState(); const before=JSON.stringify(state);
+    if(s){
+      if(role==='monitor'){
+        // la monitora es la fuente del reloj; solo absorbe si otra instancia avanzó
+      }else{
+        state=s;
+        if(JSON.stringify(state)!==before) renderPlayer();
+      }
+    }
+    await loadWords();
+  },1500);
+}
+
+/* ============ INIT ============ */
+function app(){ return document.getElementById('app'); }
+(async function init(){
+  await loadWords();
+  const s=await loadState(); if(s) state=s;
+  renderHome();
+})();
+</script>
